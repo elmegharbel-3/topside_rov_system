@@ -30,4 +30,11 @@ commands if your Jetson's fan interface differs.
 The browser connects to the configured camera ports directly, so the computer running the browser must be able to reach
 the Jetson on those ports.
 
+All four camera feeds are displayed and corrected simultaneously using WebGL2 in the browser. The correction adapts
+exposure, gamma, underwater white balance, red-channel compensation, local detail, and saturation independently for
+each feed. Pixel processing runs in GPU shaders; JavaScript reads back only a 1-pixel color summary asynchronously
+four times per second per feed. Rendering is capped at 30 frames per second, scaled to the visible tile (up to
+1920x1080), and pauses while the tab is hidden. WebGL2 and camera-server CORS headers are required for every feed;
+uncorrected video is not shown when correction or CORS is unavailable.
+
 Camera ports and stream path, along with start/stop/check and temperature/fan commands, can be changed in app_settings.json.
