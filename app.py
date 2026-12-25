@@ -288,13 +288,17 @@ def create_app(vehicle, jetson, cube_log, jetson_log):
 
     @app.route("/api/stream")
     def stream():
+        host = request.host.rsplit(":", 1)[0]   # the address this browser used to reach us
         def generate():
             seen_cube, seen_jetson = cube_log.last_id(), jetson_log.last_id()   # a new page starts with an empty log
             yield "retry: 1000\n\n"
             while True:
                 ev, seen_cube = cube_log.since(seen_cube)
                 jev, seen_jetson = jetson_log.since(seen_jetson)
-                yield "data: " + json.dumps({"d": snapshot(), "ev": ev, "jev": jev}) + "\n\n"
+                d = snapshot()
+                # show the color corrected streams from color.py instead of the raw Jetson ones
+                d["jetson_camera_urls"] = [f"http://{host}:{9081 + i}/stream" for i in range(len(d["jetson_camera_urls"]))]
+                yield "data: " + json.dumps({"d": d, "ev": ev, "jev": jev}) + "\n\n"
                 time.sleep(0.1)
         return Response(generate(), mimetype="text/event-stream",
                         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

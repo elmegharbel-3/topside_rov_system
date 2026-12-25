@@ -2,7 +2,7 @@
   "_help": "Edit the values, save, and restart app.py. Anything you leave out uses the default. Values marked CHECK are guesses: replace them with yours.",
 
   "cube": {
-    "connection": "COM8",
+    "connection": "tcp:192.168.137.132:5760",
     "_connection_help": "CHECK. A serial port ('COM8' on Windows, '/dev/ttyACM0' on Linux) or a network address like 'udpin:0.0.0.0:14550'.",
     "baud": 115200,
     "retry_s": 2,
